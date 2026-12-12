@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Multi-select dropdown (Tailwind)</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 flex items-start justify-center p-6 sm:pt-20">
+
+  <div class="w-full max-w-md">
+    <label id="skills-label" class="block text-sm font-medium mb-1.5">Skills</label>
+
+    <!-- Multi-select component -->
+    <div id="skills" class="relative" data-placeholder="Select skills">
+      <button type="button" id="skills-btn"
+        class="w-full min-h-[44px] flex items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-left shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+        aria-haspopup="listbox" aria-expanded="false" aria-labelledby="skills-label">
+        <span id="skills-chips" class="flex flex-wrap gap-1.5"></span>
+        <svg class="h-4 w-4 shrink-0 text-slate-500 transition-transform" id="skills-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+        </svg>
+      </button>
+
+      <div id="skills-panel" class="hidden absolute z-10 mt-1 w-full rounded-lg border border-slate-200 bg-white shadow-lg">
+        <div class="p-2 border-b border-slate-100">
+          <input id="skills-search" type="text" placeholder="Search…" autocomplete="off"
+            class="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex items-center justify-between px-3 py-1.5 text-xs text-slate-500">
+          <span id="skills-count">0 selected</span>
+          <span class="flex gap-3">
+            <button type="button" id="skills-all" class="hover:text-indigo-600 font-medium">Select all</button>
+            <button type="button" id="skills-clear" class="hover:text-indigo-600 font-medium">Clear</button>
+          </span>
+        </div>
+        <ul id="skills-list" role="listbox" aria-multiselectable="true" class="max-h-56 overflow-y-auto pb-1"></ul>
+      </div>
+    </div>
+
+    <p class="mt-4 text-sm text-slate-500">Value: <code id="output" class="text-slate-800">[]</code></p>
+  </div>
+
+<script>
+  const options = ["HTML", "CSS", "Bootstrap", "Tailwind CSS", "JavaScript", "AJAX", "PHP", "Laravel", "MySQL", "Git"];
+  const selected = new Set(["HTML", "CSS"]);
+
+  const root = document.getElementById("skills");
+  const btn = document.getElementById("skills-btn");
+  const panel = document.getElementById("skills-panel");
+  const chips = document.getElementById("skills-chips");
+  const list = document.getElementById("skills-list");
+  const search = document.getElementById("skills-search");
+  const count = document.getElementById("skills-count");
+  const caret = document.getElementById("skills-caret");
+  const output = document.getElementById("output");
+
+  function renderChips() {
+    chips.innerHTML = "";
+    if (!selected.size) {
+      chips.innerHTML = `<span class="text-slate-400 py-0.5">${root.dataset.placeholder}</span>`;
+      return;
+    }
+    selected.forEach(v => {
+      const chip = document.createElement("span");
+      chip.className = "inline-flex items-center gap-1 rounded-md bg-indigo-50 text-indigo-700 text-sm px-2 py-0.5";
+      chip.textContent = v;
+      const x = document.createElement("span");
+      x.textContent = "×";
+      x.setAttribute("role", "button");
+      x.setAttribute("aria-label", "Remove " + v);
+      x.className = "cursor-pointer hover:text-indigo-900 leading-none";
+      x.addEventListener("click", e => { e.stopPropagation(); toggle(v); });
+      chip.appendChild(x);
+      chips.appendChild(chip);
+    });
+  }
+
+  function renderList() {
+    const q = search.value.trim().toLowerCase();
+    list.innerHTML = "";
+    const matches = options.filter(o => o.toLowerCase().includes(q));
+    if (!matches.length) {
+      list.innerHTML = '<li class="px-3 py-2 text-sm text-slate-400">No matches</li>';
+      return;
+    }
+    matches.forEach(o => {
+      const li = document.createElement("li");
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", selected.has(o));
+      li.className = "flex items-center gap-2 px-3 py-2 text-sm cursor-pointer hover:bg-slate-50";
+      li.innerHTML = `<input type="checkbox" tabindex="-1" class="h-4 w-4 rounded border-slate-300 text-indigo-600 pointer-events-none" ${selected.has(o) ? "checked" : ""}><span>${o}</span>`;
+      li.addEventListener("click", () => toggle(o));
+      list.appendChild(li);
+    });
+  }
+
+  function sync() {
+    renderChips();
+    renderList();
+    count.textContent = selected.size + " selected";
+    output.textContent = JSON.stringify([...selected]);
+  }
+
+  function toggle(v) {
+    selected.has(v) ? selected.delete(v) : selected.add(v);
+    sync();
+  }
+
+  function setOpen(open) {
+    panel.classList.toggle("hidden", !open);
+    btn.setAttribute("aria-expanded", open);
+    caret.classList.toggle("rotate-180", open);
+    if (open) { search.value = ""; renderList(); search.focus(); }
+  }
+
+  btn.addEventListener("click", () => setOpen(panel.classList.contains("hidden")));
+  search.addEventListener("input", renderList);
+  document.getElementById("skills-all").addEventListener("click", () => { options.forEach(o => selected.add(o)); sync(); });
+  document.getElementById("skills-clear").addEventListener("click", () => { selected.clear(); sync(); });
+  document.addEventListener("click", e => { if (!root.contains(e.target)) setOpen(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { setOpen(false); btn.focus(); } });
+
+  sync();
+</script>
+</body>
+</html>
