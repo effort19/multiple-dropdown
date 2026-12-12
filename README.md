@@ -1,6 +1,6 @@
-# Multi-Select Dropdown
+# Multiple Dropdown
 
-A simple, responsive, and customizable Multi-Select Dropdown component built using **HTML, CSS, and JavaScript**. It allows users to select multiple options from a dropdown list with an interactive and user-friendly interface.
+A simple, responsive, and customizable Multiple Dropdown component built using **HTML, CSS, and JavaScript**. It allows users to select multiple options from a dropdown list with an interactive and user-friendly interface.
 
 ## Features
 
