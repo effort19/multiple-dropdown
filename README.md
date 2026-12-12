@@ -16,7 +16,7 @@ A simple, responsive, and customizable Multi-Select Dropdown component built usi
 ## Technologies Used
 
 - HTML5
-- CSS3
+- CSS3 / Tailwind
 - JavaScript
 
 ## Installation
