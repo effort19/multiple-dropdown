@@ -23,7 +23,7 @@ A simple, responsive, and customizable Multi-Select Dropdown component built usi
 
 1. Clone this repository:
    ```bash
-   git clone YOUR_REPOSITORY_URL
+   git clone https://github.com/effort19/multiple-dropdown.git
    ```
 2. Open the project folder.
 3. Open `index.html` in your browser.
